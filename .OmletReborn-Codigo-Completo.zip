@@ -1,0 +1,40 @@
+
+name: Gerar APK Omlet Reborn
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extrair projeto
+        run: |
+          unzip -q OmletReborn-Codigo-Completo.zip -d projeto
+
+      - name: Compilar APK
+        working-directory: projeto/OmletReborn
+        run: gradle assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Omlet-Reborn-APK
+          path: projeto/OmletReborn/app/build/outputs/apk/debug/*.apk
